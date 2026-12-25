@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # mac-app-trust-check — Zero-dependency, read-only macOS .app provenance & permission preflight.
-# Uses only built-in macOS tools (spctl, codesign, xattr, plutil). Zero network calls.
+# Uses only built-in macOS tools (spctl, codesign, xattr, plutil).
+# No direct network calls from this script (macOS spctl -a may contact Apple Gatekeeper online).
 #
 # Usage:
 #   bash check-mac-app.sh /Applications/SomeApp.app
@@ -13,11 +14,12 @@ Usage: bash check-mac-app.sh /Applications/<AppName>.app
 
 Read-only preflight check before launching an unfamiliar macOS app:
   1. Gatekeeper & Apple Notarization status (spctl -a -vv)
-  2. Code signature, Hardened Runtime, and secure timestamp (codesign -dv)
+  2. Code signature, Hardened Runtime, and secure timestamp (codesign -dv --verbose=2)
   3. Internet quarantine attribute (xattr com.apple.quarantine)
   4. Privacy permissions declared in Info.plist (NS*UsageDescription)
 
-Zero network calls. Zero modifications to the target app bundle.
+Read-only: zero modifications to the target app bundle.
+No direct network calls from this script (macOS spctl -a may contact Apple Gatekeeper online).
 EOF
   exit 0
 fi
@@ -29,7 +31,7 @@ if [[ ! -d "$APP_PATH" || ! -f "$APP_PATH/Contents/Info.plist" ]]; then
 fi
 
 APP_NAME="$(basename "$APP_PATH")"
-echo "=== mac-app-trust-check (read-only · zero network) ==="
+echo "=== mac-app-trust-check (read-only) ==="
 echo "Target : $APP_PATH"
 echo ""
 
@@ -38,7 +40,7 @@ SPCTL_OUT="$(spctl -a -vv "$APP_PATH" 2>&1 || true)"
 printf '%s\n' "$SPCTL_OUT" | sed 's/^/  /'
 echo ""
 
-echo "[2/4] Hardened Runtime & Secure Timestamp (codesign -dv)"
+echo "[2/4] Hardened Runtime & Secure Timestamp (codesign -dv --verbose=2)"
 CS_OUT="$(codesign -dv --verbose=2 "$APP_PATH" 2>&1 || true)"
 RUNTIME_LINE="$(printf '%s\n' "$CS_OUT" | grep -E '^CodeDirectory ' | head -n 1 || true)"
 TS_LINE="$(printf '%s\n' "$CS_OUT" | grep -E '^(Timestamp|Signed Time)=' | head -n 1 || true)"
