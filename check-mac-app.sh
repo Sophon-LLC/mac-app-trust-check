@@ -8,7 +8,7 @@
 
 set -euo pipefail
 
-if [[ $# -lt 1 || "$1" == "-h" || "$1" == "--help" ]]; then
+print_usage() {
   cat <<'EOF'
 Usage: bash check-mac-app.sh /Applications/<AppName>.app
 
@@ -21,6 +21,15 @@ Read-only preflight check before launching an unfamiliar macOS app:
 Read-only: zero modifications to the target app bundle.
 No direct network calls from this script (macOS spctl -a may contact Apple Gatekeeper online).
 EOF
+}
+
+if [[ $# -lt 1 ]]; then
+  print_usage >&2
+  exit 2
+fi
+
+if [[ "$1" == "-h" || "$1" == "--help" ]]; then
+  print_usage
   exit 0
 fi
 
@@ -43,11 +52,12 @@ echo ""
 echo "[2/4] Hardened Runtime & Secure Timestamp (codesign -dv --verbose=2)"
 CS_OUT="$(codesign -dv --verbose=2 "$APP_PATH" 2>&1 || true)"
 RUNTIME_LINE="$(printf '%s\n' "$CS_OUT" | grep -E '^CodeDirectory ' | head -n 1 || true)"
-TS_LINE="$(printf '%s\n' "$CS_OUT" | grep -E '^(Timestamp|Signed Time)=' | head -n 1 || true)"
+TSA_LINE="$(printf '%s\n' "$CS_OUT" | grep -E '^Timestamp=' | head -n 1 || true)"
+SIGNED_TIME_LINE="$(printf '%s\n' "$CS_OUT" | grep -E '^Signed Time=' | head -n 1 || true)"
 AUTH_LINES="$(printf '%s\n' "$CS_OUT" | grep -E '^Authority=' | head -n 2 || true)"
 if [[ -n "$RUNTIME_LINE" ]]; then
   echo "  $RUNTIME_LINE"
-  if printf '%s' "$RUNTIME_LINE" | grep -q '(runtime)'; then
+  if printf '%s' "$RUNTIME_LINE" | grep -Eq '[(,]runtime[,)]'; then
     echo "  Hardened Runtime : ENABLED"
   else
     echo "  Hardened Runtime : NOT DETECTED"
@@ -55,8 +65,11 @@ if [[ -n "$RUNTIME_LINE" ]]; then
 else
   echo "  CodeDirectory    : NOT SIGNED OR UNREADABLE"
 fi
-if [[ -n "$TS_LINE" ]]; then
-  echo "  $TS_LINE"
+if [[ -n "$TSA_LINE" ]]; then
+  echo "  $TSA_LINE"
+elif [[ -n "$SIGNED_TIME_LINE" ]]; then
+  echo "  Secure Timestamp : NONE (Signed Time only, not TSA)"
+  echo "  $SIGNED_TIME_LINE"
 else
   echo "  Secure Timestamp : NOT FOUND"
 fi
