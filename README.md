@@ -25,6 +25,17 @@ node --test verify.test.mjs
 
 Passing Gatekeeper and Notarization confirms cryptographic signing provenance and Apple's automated notarization check—it is **not** a complete security audit or malware guarantee. Always verify the publisher, download source, and runtime permissions you actually grant.
 
+## Install as an Agent Skill (Claude Code, Codex, Cursor, Antigravity, Windsurf)
+
+This script is bundled as the MIT `mac-app-trust-check` skill in [`Sophon-LLC/agent-plugins`](https://github.com/Sophon-LLC/agent-plugins) (`v1.0.2`):
+
+```bash
+claude plugin marketplace add Sophon-LLC/agent-plugins
+claude plugin install sophon-office-security@sophon-agent-plugins
+```
+
+See also [Cue Office Agent & Developer Docs](https://cueoffice.ai/docs) (CLI / MCP / Skills).
+
 ---
 
 Built by **Eli (Sophon LLC)** while shipping macOS/Windows desktop tools ([heycue.io](https://heycue.io/) / [cueoffice.ai](https://cueoffice.ai/)).
