@@ -23,20 +23,27 @@ No direct network calls from this script (macOS spctl -a may contact Apple Gatek
 EOF
 }
 
-if [[ $# -lt 1 ]]; then
+if [[ $# -eq 1 && ( "$1" == "-h" || "$1" == "--help" ) ]]; then
+  print_usage
+  exit 0
+fi
+
+if [[ $# -ne 1 ]]; then
+  echo "Error: expected exactly 1 macOS .app bundle path (got $#)." >&2
   print_usage >&2
   exit 2
 fi
 
-if [[ "$1" == "-h" || "$1" == "--help" ]]; then
-  print_usage
-  exit 0
+if [[ "$1" == -* ]]; then
+  echo "Error: unknown option '$1'." >&2
+  print_usage >&2
+  exit 2
 fi
 
 APP_PATH="$1"
 if [[ ! -d "$APP_PATH" || ! -f "$APP_PATH/Contents/Info.plist" ]]; then
   echo "Error: '$APP_PATH' is not a valid macOS .app bundle (missing Contents/Info.plist)." >&2
-  exit 1
+  exit 2
 fi
 
 APP_NAME="$(basename "$APP_PATH")"
