@@ -27,7 +27,7 @@ Passing Gatekeeper and Notarization confirms cryptographic signing provenance an
 
 ## Install as an Agent Skill (Claude Code, Codex, Cursor, Antigravity, Windsurf)
 
-This script is bundled as the MIT `mac-app-trust-check` skill in [`Sophon-LLC/agent-plugins`](https://github.com/Sophon-LLC/agent-plugins) (`v1.0.2`):
+This script is bundled as the MIT `mac-app-trust-check` skill in [`Sophon-LLC/agent-plugins`](https://github.com/Sophon-LLC/agent-plugins) (`v1.0.4`):
 
 ```bash
 claude plugin marketplace add Sophon-LLC/agent-plugins
