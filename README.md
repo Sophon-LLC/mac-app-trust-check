@@ -1,13 +1,14 @@
 # mac-app-trust-check
 
-A ~75-line, **zero-dependency, read-only** macOS shell script to inspect an unfamiliar `.app` bundle **before you double-click it**—using only built-in macOS tools (`spctl`, `codesign`, `xattr`, `plutil`). The script makes no network calls itself (note that macOS `spctl -a` may contact Apple Gatekeeper services online).
+A **zero-dependency, read-only** macOS shell script to inspect an unfamiliar `.app` bundle **before you double-click it**—using only built-in macOS tools (`spctl`, `codesign`, `xattr`, `plutil`). Uploads zero app bytes and makes no direct network calls itself (note that macOS `spctl -a` may contact Apple Gatekeeper services online).
 
-安装非 App Store 来源的 Mac 桌面软件前，用一行纯系统自带命令脚本做 **4 项只读核验**（零第三方依赖、脚本本身不联网、不改动目标软件；注：系统自带的 `spctl -a` 可能向 Apple Gatekeeper 在线核验公证/吊销状态）：
+安装非 App Store 来源的 Mac 桌面软件前，用一行纯系统自带命令脚本做 **5 项只读核验**（零第三方依赖、脚本本身不联网、不上传应用文件、不改动目标软件；注：系统自带的 `spctl -a` 可能向 Apple Gatekeeper 在线核验公证/吊销状态）：
 
 1. **Gatekeeper & Apple Notarization (`spctl -a -vv`)** — checks whether macOS accepts the build, whether it is a `Notarized Developer ID`, and which legal entity signed it.
-2. **Hardened Runtime & Secure Timestamp (`codesign -dv --verbose=2`)** — verifies `flags=0x10000(runtime)` and Apple's signing timestamp.
-3. **Quarantine Origin (`xattr com.apple.quarantine`)** — shows whether the downloaded bundle carries macOS's internet quarantine flag.
-4. **Declared Privacy Permissions (`Info.plist`)** — lists every `NS*UsageDescription` key (Microphone, Camera, Contacts, Photos, Folders, etc.) declared inside `Contents/Info.plist` *before* first launch. *(Note: TCC-only permissions such as Accessibility, Input Monitoring, and Screen Recording have no `Info.plist` key and must be checked in System Settings -> Privacy & Security.)*
+2. **Hardened Runtime & Secure Timestamp (`codesign -dv --verbose=2`)** — verifies `runtime` flag and distinguishes Apple TSA `Timestamp` from local `Signed Time`.
+3. **App Sandbox & Key Entitlements (`codesign -d --entitlements :-`)** — checks whether `com.apple.security.app-sandbox` is explicitly `true` (or reports `UNKNOWN` if unreadable) and flags `disable-library-validation`.
+4. **Quarantine Origin (`xattr com.apple.quarantine`)** — shows whether the downloaded bundle carries macOS's internet quarantine flag.
+5. **Top-Level Info.plist Privacy Keys (`NS*UsageDescription`)** — lists every `NS*UsageDescription` key (Microphone, Camera, Contacts, Photos, Folders, etc.) declared inside `Contents/Info.plist` *before* first launch. *(Note: TCC-only permissions such as Accessibility, Input Monitoring, and Screen Recording have no `Info.plist` key and must be checked in System Settings -> Privacy & Security.)*
 
 ## Quick Start
 
