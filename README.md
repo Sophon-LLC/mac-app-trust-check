@@ -44,7 +44,7 @@ Unified browser suite: [tools.heycue.io](https://tools.heycue.io/?lang=en)
 
 ## Install as an Agent Skill (Claude Code, Codex, Cursor, Antigravity, Windsurf, OpenClaw)
 
-This script is bundled as the MIT `mac-app-trust-check` skill in [`Sophon-LLC/agent-plugins`](https://github.com/Sophon-LLC/agent-plugins) (`v1.14.2`, 16 zero-dependency MIT skills):
+This script is bundled as the MIT `mac-app-trust-check` skill in [`Sophon-LLC/agent-plugins`](https://github.com/Sophon-LLC/agent-plugins) (`v1.14.3`, 16 zero-dependency MIT skills):
 
 ```bash
 claude plugin marketplace add Sophon-LLC/agent-plugins
