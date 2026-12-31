@@ -42,17 +42,15 @@ All five standalone tools run locally with zero cloud uploads (browser tools enf
 
 Unified browser suite: [tools.heycue.io](https://tools.heycue.io/) · Built by [Cue](https://heycue.io/)
 
-## Install as an Agent Skill (Claude Code, Codex, Cursor, Antigravity, Windsurf, OpenClaw)
+## Install as an Agent Skill
 
-This script is bundled as the MIT `mac-app-trust-check` skill in [`Sophon-LLC/agent-plugins`](https://github.com/Sophon-LLC/agent-plugins) (`v1.14.5`, 16 zero-dependency MIT skills) alongside [`Sophon-LLC/sophon-mcp`](https://github.com/Sophon-LLC/sophon-mcp) (hosted stateless remote MCP: `https://mcp.cueoffice.ai/mcp?toolset=core`):
+This script is also packaged as the `mac-app-trust-check` skill in [`Sophon-LLC/agent-plugins`](https://github.com/Sophon-LLC/agent-plugins):
 
 ```bash
 claude plugin marketplace add Sophon-LLC/agent-plugins
 claude plugin install sophon-office-security@sophon-agent-plugins
 ```
 
-See also [Cue Office Agent & Developer Docs](https://cueoffice.ai/docs) ([Skills](https://cueoffice.ai/docs/skills) · [Security Architecture](https://cueoffice.ai/docs/security) · [15-Locale Zero-Upload Tools Hub](https://cueoffice.ai/tools) · [Pro & Team Pricing](https://cueoffice.ai/pricing)) and [Cue by Sophon — Google DeepMind Gemmaverse Showcase](https://deepmind.google/models/gemma/gemmaverse/cue-ai/).
-
 ---
 
-Built by **Eli (Sophon LLC)** while shipping macOS/Windows desktop tools ([heycue.io](https://heycue.io/) / [cueoffice.ai](https://cueoffice.ai/)).
+Maintained by [Sophon LLC](https://sophoninc.com/) under the MIT License.
